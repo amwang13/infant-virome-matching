@@ -42,8 +42,10 @@ The other scripts in `scripts/` reproduce the reported statistics;
 
 ## Citation
 
-Cite the paper. If you use the code or the derived tables on their own, please also cite
-this repository by its release tag. [Citation block to be completed on acceptance.]
+    Wang A, Lai L, Johnson CP, Yi A, Bu X, Yang X, Ye C. Family-specific structure in infant gut viromes enables closed-set mother-child matching. Manuscript under review, 2026.
+
+If you use the code or the derived tables on their own, please cite this repository
+as well, naming the commit you used.
 
 ## Licence
 
@@ -210,20 +212,6 @@ The headline quantities:
 Analysis and figures: Python 3.11, numpy, pandas, scipy, matplotlib. Re-quantification from
 raw reads used bowtie2 2.5.5, samtools 1.25, CoverM 0.8.0, fastp 1.4.0 and barrnap 1.10.6.
 
-## Still to be completed by the authors
-
-Nothing in this package infers any of the following; each is marked in the manuscript with
-the specific content required.
-
-| Item | Where it belongs | What is required |
-|---|---|---|
-| Author names and affiliations | title block (no block exists yet) | full name and ORCID of every author, with each author's institutional affiliation |
-| Corresponding author | title block | which author, with an institutional email address |
-| Author contributions | Declarations | CRediT roles per named author, and who approved the final manuscript |
-| Funding | Declarations | each funder with grant or award number and the author supported; whether any funder had a role in design, analysis or the decision to publish; or a statement of no specific funding |
-| Competing interests | Declarations | per-author financial and non-financial interests, or a declaration that none exist |
-| Code repository | Code availability | repository URL, release tag and commit hash matching this manuscript, and archival DOI if deposited |
-
 ## Environment and licence
 
 `environment.yml` pins the interpreter and the four libraries the reproduction entry points
@@ -242,7 +230,6 @@ remain in `tables/` for machine reading.
 
 Each figure is deposited twice: `figures/Figure_N.png` at 400 dpi and `figures/Figure_N.pdf`
 as an editable vector file with live text.
-
 
 ## Reproducing the rRNA exclusion test
 
