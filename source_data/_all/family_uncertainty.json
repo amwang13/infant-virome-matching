@@ -1,0 +1,12 @@
+{
+ "family_mean": 0.5203125,
+ "ci_lo": 0.3765625,
+ "ci_hi": 0.6671875,
+ "n_families": 32,
+ "any_correct": 22,
+ "all_correct": 12,
+ "single_median": 0.53125,
+ "single_lo": 0.4375,
+ "single_hi": 0.59375,
+ "sample_level": 0.536
+}

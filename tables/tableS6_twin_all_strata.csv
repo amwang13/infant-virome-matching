@@ -1,0 +1,7 @@
+stratum,eligibility,individuals,co_twin_pairs,unrelated_pairs,auc
+rare,primary (>=3 vOTUs per individual in stratum),40,20,760,0.997
+rare,relaxed (>=1),40,20,760,0.997
+uncommon,primary (>=3 vOTUs per individual in stratum),33,14,514,0.943
+uncommon,relaxed (>=1),38,19,684,0.839
+common,primary (>=3 vOTUs per individual in stratum),0,0,0,
+common,relaxed (>=1),15,6,99,0.5

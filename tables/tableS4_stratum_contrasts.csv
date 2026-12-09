@@ -1,0 +1,4 @@
+contrast,n_child_samples,n_families,top1_a_pct,top1_b_pct,difference_sample_level_pp,difference_pp,ci_lo_pp,ci_hi_pp,n_families_nonzero,exact_paired_P,p_floor,correct_only_under_a,correct_only_under_b,test,ci_unit,B,seed
+rare vs common,77,25,70.1,31.2,39.0,32.1,16.0,50.3,13,0.000977,0.000244,34,4,exact paired permutation over families (all 2^n sign patterns),family,2000,20261201
+uncommon vs common,77,25,61.0,31.2,29.9,27.9,13.0,42.7,15,0.00189,6.1e-05,27,4,exact paired permutation over families (all 2^n sign patterns),family,2000,20261201
+rare vs uncommon,77,25,70.1,61.0,9.1,4.3,-14.8,22.0,15,0.694,6.1e-05,18,11,exact paired permutation over families (all 2^n sign patterns),family,2000,20261201

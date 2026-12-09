@@ -1,0 +1,14 @@
+analysis,n_child_samples,n_families,top1_baseline_pct,top1_variant_pct,top1_change_pp,top1_ci_lo_pp,top1_ci_hi_pp,top1_family_weighted_baseline_pct,top1_family_weighted_variant_pct,excess_baseline,excess_variant,excess_change,excess_ci_lo,excess_ci_hi,ci_unit,B,note
+"Baseline (maternal union, UHGV, 50% breadth)",125,32,53.6,53.6,0.0,,,52.0,52.0,0.1583,0.1583,0.0,,,family,2000,reference row
+Single maternal timepoint,125,32,53.6,42.4,-11.2,-24.58,0.0,52.0,35.3,0.1583,0.1145,-0.0438,-0.1317,0.0725,family,2000,"one maternal run per family, drawn at random; 200 realisations"
+Maternal sets rarefied to 366 vOTUs,125,32,53.6,45.6,-8.0,-19.05,-0.8,52.0,34.8,0.1583,0.1232,-0.0351,-0.0839,0.0459,family,2000,maternal union subsampled without replacement to the smallest union; 200 realisations
+Detection threshold 60% coverage breadth,124,32,54.0,51.6,-2.4,-7.26,2.29,52.7,50.2,0.1583,0.1058,-0.0524,-0.082,0.0211,family,2000,paired to the baseline on samples evaluable at both thresholds
+Detection threshold 70% coverage breadth,122,32,54.9,51.6,-3.3,-12.61,4.96,53.4,50.0,0.1583,0.1022,-0.056,-0.0974,0.0151,family,2000,paired to the baseline on samples evaluable at both thresholds
+Detection threshold 75% coverage breadth,118,32,55.1,54.2,-0.8,-9.48,7.56,53.4,51.8,0.1583,0.1015,-0.0568,-0.1023,0.0192,family,2000,paired to the baseline on samples evaluable at both thresholds
+Detection threshold 80% coverage breadth,112,32,55.4,48.2,-7.1,-16.5,0.96,52.3,45.6,0.1583,0.0748,-0.0834,-0.1259,-0.015,family,2000,paired to the baseline on samples evaluable at both thresholds
+Detection threshold 90% coverage breadth,91,31,58.2,46.2,-12.1,-24.18,-1.2,53.2,41.9,0.1731,0.0,-0.1731,-0.2077,-0.0596,family,2000,paired to the baseline on samples evaluable at both thresholds
+Reference expansion: UHGV+64,125,32,53.6,55.2,1.6,-6.4,10.0,,,0.1583,0.176,0.0177,-0.031,0.0791,family,2000,from tableS11
+Reference expansion: UHGV+102,125,32,53.6,53.6,0.0,-8.2,8.7,,,0.1583,0.1767,0.0184,-0.041,0.0878,family,2000,from tableS11
+Read processing: fastp trimming,125,32,53.6,52.0,-1.6,-4.0,0.0,,,0.1583,0.164,0.0057,-0.0139,0.0292,family,2000,from tableS13
+Read processing: strict alignment scoring,125,32,53.6,53.6,0.0,-6.2,4.6,,,0.1583,0.1546,-0.0037,-0.0341,0.0215,family,2000,from tableS13
+Read processing: MAPQ >= 10,107,32,54.2,51.4,-2.8,-17.1,11.7,,,0.1805,0.0602,-0.1202,-0.1954,0.007,family,2000,from tableS13

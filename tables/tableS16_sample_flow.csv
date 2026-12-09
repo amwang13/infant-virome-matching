@@ -1,0 +1,10 @@
+Stage,Samples,Families,Note
+Runs in cohort metadata (PRJNA475246),286,44,
+Sample title parsed to family and role,286,44,
+Profiling completed,284,44,"2 runs lost: 1 killed for memory, 1 produced no output"
+Sequencing depth ≥ 3 million reads,246,44,"38 shallow runs excluded, 29 of them meconium"
+Mother samples retained,111,43,one family has no mother above threshold
+Child samples retained,135,33,11 families contribute no child above threshold
+Families with both a mother and a child,131,32,child samples in these families
+Child samples with ≥ 5 detected viruses,125,32,analysis set for sharing statistics
+Mother samples in those families,90,32,pooled by union per mother

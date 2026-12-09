@@ -1,0 +1,8 @@
+Selection step,Units,Genomes,Child runs,Notes
+"Child-mother-genome triples sharing a virus, surveyed before analysis",4713,994,102,
+Triples reaching 10x mean coverage in both members,1166,309,79,selects the reference genomes carried forward
+Genomes with at least one jointly called position,303,303,79,"3,851,819 called, 98,263 variable"
+Genomes entering the positional-distribution test,288,288,79,"93,435 variable positions"
+Genomes yielding an all-called-position comparison,287,287,79,"86,335 comparisons"
+Genomes yielding a comparison with at least 20 shared variable positions,241,241,79,"93,192 comparisons: 5,011 own, 88,181 unrelated"
+Genomes with comparisons in both arms,237,237,79,228 above the diagonal

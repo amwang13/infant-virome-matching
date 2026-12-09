@@ -1,0 +1,6 @@
+Analysis,Child samples,Families,Candidate mothers,Unrelated mothers,Primary statistic,Permutation unit
+Closed-set identification,125,32,32,31,rank / top-k,family label
+Prevalence-stratified excess,125,32,32,31,own minus unrelated median,family label
+Timepoint description (Fig. 2a),125,32,32,31,own vs unrelated fraction,descriptive only
+Consensus concordance,79,24,24,23,consensus agreement,family label
+Delivery-mode contrast,125,32,32,31,family-level excess,exact family permutation

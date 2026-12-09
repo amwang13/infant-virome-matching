@@ -1,0 +1,38 @@
+{
+ "maternal_representation": "single deepest-coverage maternal run, as in the headline sharing statistic",
+ "n": 125,
+ "n_families": 32,
+ "medians": {
+  "Birth": 0.0,
+  "14 days": 0.13489736070381242,
+  "1 month": 0.10808114399733952,
+  "2 months": 0.15711902113459397,
+  "3 months": 0.1347926267281106
+ },
+ "sizes": {
+  "Birth": 7,
+  "14 days": 29,
+  "1 month": 29,
+  "2 months": 31,
+  "3 months": 29
+ },
+ "families": {
+  "Birth": 7,
+  "14 days": 29,
+  "1 month": 29,
+  "2 months": 31,
+  "3 months": 29
+ },
+ "frac_positive": {
+  "Birth": 0.42857142857142855,
+  "14 days": 0.7241379310344828,
+  "1 month": 0.6896551724137931,
+  "2 months": 0.7741935483870968,
+  "3 months": 0.7241379310344828
+ },
+ "kw_H": 0.919062156084766,
+ "kw_p": 0.9218102554151938,
+ "perm_p": 0.8120939530234883,
+ "B": 2000,
+ "seed": 20261120
+}

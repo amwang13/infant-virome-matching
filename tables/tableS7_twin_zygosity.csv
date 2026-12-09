@@ -1,0 +1,9 @@
+Stratum,Zygosity,Pairs,Median co-twin Jaccard,AUC vs unrelated pairs,Fraction above entire unrelated range
+rare,Monozygotic,8,0.1965,1.0,1.0
+rare,Dizygotic,12,0.1013,0.995,0.9167
+rare,Discordant for malnutrition,12,0.1607,,
+rare,Concordant for healthy,8,0.1098,,
+uncommon,Monozygotic,6,0.487,0.9368,0.6667
+uncommon,Dizygotic,8,0.4558,0.947,0.5
+uncommon,Discordant for malnutrition,9,0.5143,,
+uncommon,Concordant for healthy,5,0.25,,

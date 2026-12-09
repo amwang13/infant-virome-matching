@@ -1,0 +1,7 @@
+Prevalence stratum,Sets filtered,Evaluable child samples,Top-1 accuracy,Permuted top-1,Empirical P,Top-3,Top-5,Median rank,Median child set size,Common-set child samples,Common-set families,Common-set top-1 accuracy,Paired difference vs common (pp),Paired CI low (pp),Paired CI high (pp),Correct only in this stratum,Correct only in common,Paired exact P
+rare,child and mother,125.0,0.496,0.024,≤ 0.0005,0.656,0.672,2.0,44.0,77.0,25.0,0.701,32.1,16.0,50.3,34.0,4.0,0.000977
+uncommon,child and mother,86.0,0.547,0.023,≤ 0.0005,0.779,0.814,1.0,12.0,77.0,25.0,0.61,27.9,13.0,42.7,27.0,4.0,0.00189
+common,child and mother,89.0,0.27,0.022,≤ 0.0005,0.596,0.719,3.0,22.0,77.0,25.0,0.312,,,,,,
+all,none (unrestricted),125.0,0.536,0.024,≤ 0.0005,0.664,0.728,1.0,69.0,77.0,25.0,0.779,,,,,,
+<=30% of mothers,child only,125.0,0.584,,,,,,,,,,,,,,,
+<=30% of mothers,child and mother,125.0,0.568,,,,,,,,,,,,,,,

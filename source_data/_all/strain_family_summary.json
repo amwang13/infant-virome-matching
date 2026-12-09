@@ -1,0 +1,18 @@
+{
+ "aggregation": "A: pool within-family comparisons, then median across families",
+ "contrast": 0.2157047835391785,
+ "contrast_per_child_aggregation": 0.2126055662870029,
+ "contrast_sample_level": 0.2134146341463414,
+ "n_families": 24,
+ "n_positive": 24,
+ "n_child_samples": 79,
+ "n_samples_positive": 78,
+ "null_median": -0.009485708742191068,
+ "null_lo": -0.03521147069307609,
+ "null_hi": 0.016085187059750004,
+ "p_empirical": 0.0004997501249375312,
+ "B": 2000,
+ "evaluable_families_min": 24,
+ "evaluable_families_median": 24,
+ "seed": 20260813
+}

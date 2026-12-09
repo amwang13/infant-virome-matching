@@ -1,0 +1,27 @@
+{
+ "rare": {
+  "auc_all": 0.9969736842105263,
+  "p_all": 4.374207500650508e-16,
+  "n_unrel_all": 760,
+  "auc_agematched": 0.9952941176470588,
+  "p_agematched": 6.335446435436286e-14,
+  "n_unrel_matched": 170,
+  "n_twin": 20,
+  "rho_age_sharing": -0.14775811996664062,
+  "p_age_sharing": 4.3291773568007905e-05
+ },
+ "uncommon": {
+  "auc_all": 0.9426070038910506,
+  "p_all": 1.070296765313928e-08,
+  "n_unrel_all": 514,
+  "auc_agematched": 0.943109987357775,
+  "p_agematched": 5.5479615800114195e-08,
+  "n_unrel_matched": 113,
+  "n_twin": 14,
+  "rho_age_sharing": -0.02588548604542763,
+  "p_age_sharing": 0.5581887921921532
+ },
+ "caliper_months": 2.2601674301058283,
+ "twin_dmean_med": 0.40793976728268433,
+ "unrel_dmean_med": 4.798357289527722
+}

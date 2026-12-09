@@ -1,0 +1,32 @@
+{
+ "n_flagged": 323,
+ "n_detected": 8338,
+ "n_flagged_detected": 43,
+ "n_child_with_flagged": 50,
+ "median_share": 0.0,
+ "max_share": 0.10869565217391304,
+ "rows": [
+  {
+   "n": 125,
+   "median_rank": 1.0,
+   "family_mean_top1": 0.5203125,
+   "top1": 0.536,
+   "top3": 0.664,
+   "top5": 0.728,
+   "design": "all reference sequences",
+   "null_top1": 0.024,
+   "p_top1": 0.000999000999000999
+  },
+  {
+   "n": 125,
+   "median_rank": 1.0,
+   "family_mean_top1": 0.5265625,
+   "top1": 0.544,
+   "top3": 0.664,
+   "top5": 0.728,
+   "design": "rRNA-flagged removed",
+   "null_top1": 0.028,
+   "p_top1": 0.000999000999000999
+  }
+ ]
+}

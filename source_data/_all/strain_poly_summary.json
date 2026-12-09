@@ -1,0 +1,29 @@
+{
+ "n_own": 5011,
+ "n_unrelated": 88181,
+ "n_genomes": 241,
+ "n_children": 79,
+ "n_families": 24,
+ "own_median": 1.0,
+ "unrelated_median": 0.7679180887372014,
+ "own_iqr": [
+  0.9187187187187187,
+  1.0
+ ],
+ "unrelated_iqr": [
+  0.6060606060606061,
+  0.9195402298850575
+ ],
+ "own_identical_frac": 0.5238475354220714,
+ "unrel_identical_frac": 0.0797223891768068,
+ "contrast": 0.21341463414634143,
+ "n_positive": 78,
+ "n_children_paired": 79,
+ "null_median": -0.008992415564580525,
+ "null_lo": -0.030553154710458053,
+ "null_hi": 0.015453189302627601,
+ "p_empirical": 0.0004997501249375312,
+ "B": 2000,
+ "min_positions": 20,
+ "median_polymorphic_per_genome": 190.0
+}

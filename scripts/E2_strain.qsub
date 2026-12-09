@@ -1,0 +1,110 @@
+#!/bin/bash
+# Cluster paths and scheduler accounts are parameterised: set $WORK, $PROJECT and
+# $CONDA_ROOT for your site, and replace the YOUR_* scheduler fields, before running.
+#$ -N gv_strain
+#$ -cwd
+#$ -j y
+#$ -o $WORK/logs/strain.$TASK_ID.log
+#$ -l h_data=8G,h_rt=6:00:00
+#$ -pe shared 4
+#$ -t 1-149
+# No high-priority queue: the group's priority queue reaches only a node set that does
+# not dispatch for this job type. Set the scheduler fields for your site.
+#
+# Strain-level consensus for the shared-genome subset. Only the 309 genomes that reach 10x in
+# both a child and a mother are indexed, so this is a small index and a short run rather than a
+# rebuild of the whole catalogue.
+#
+# Disk discipline (the 1.25 TB lesson): reads stream to the aligner and are deleted the moment
+# the pileup exists; alignments are never written to disk; only per-genome consensus base calls
+# are retained, gzipped. Peak per task is one FASTQ pair plus one sorted BAM.
+set -uo pipefail
+source $CONDA_ROOT/etc/profile.d/conda.sh
+conda activate gv_prof
+
+W=$WORK/work/p16
+IDX=$W/idx/shared
+RUNS=$W/runs.txt
+OUT=$W/cons
+TMP=$W/tmp/$SGE_TASK_ID
+mkdir -p "$OUT" "$TMP"
+trap 'rm -rf "$TMP"' EXIT INT TERM
+
+RUN=$(sed -n "${SGE_TASK_ID}p" "$RUNS")
+[ -z "$RUN" ] && { echo "no run for task $SGE_TASK_ID"; exit 0; }
+[ -s "$OUT/$RUN.cons.tsv.gz" ] && { echo "$RUN already done"; exit 0; }
+
+echo "[$(date +%H:%M:%S)] $RUN start"
+
+# --- fetch: ask ENA for the URLs rather than constructing the path ---
+# A hand-built vol1/fastq/<prefix>/<suffix>/<run> path does not resolve for these accessions;
+# the working profiling pipeline queries the filereport API, so do the same. Stagger the start
+# because simultaneous queries return empty replies.
+cd "$TMP"
+API=https://www.ebi.ac.uk/ena/portal/api/filereport
+sleep $(( (SGE_TASK_ID % 8) * 15 + RANDOM % 20 ))
+URLS=""
+for api_try in 1 2 3 4 5; do
+  URLS=$(curl -s --max-time 120 "$API?accession=$RUN&result=read_run&fields=fastq_ftp&format=tsv" \
+         | tail -n +2 | cut -f2 | tr ';' '\n' | grep -v '^$')
+  [ -n "$URLS" ] && break
+  echo "  ENA API attempt $api_try empty, retrying"
+  sleep $(( api_try * 30 ))
+done
+[ -z "$URLS" ] && { echo "FAIL no fastq_ftp for $RUN"; exit 1; }
+case "$URLS" in */*) : ;; *) echo "FAIL malformed fastq_ftp for $RUN: $URLS"; exit 1 ;; esac
+
+i=0
+for u in $URLS; do
+  i=$((i+1))
+  ok=0
+  for attempt in 1 2 3 4; do
+    if curl -sL --retry 2 --retry-delay 15 --max-time 5400 --speed-limit 51200 --speed-time 120 \
+         -o "r$i.fq.gz" "https://$u" && gzip -t "r$i.fq.gz" 2>/dev/null; then ok=1; break; fi
+    echo "  fetch attempt $attempt failed for $(basename $u)"
+    rm -f "r$i.fq.gz"; sleep $((attempt*60))
+  done
+  [ $ok -eq 1 ] || { echo "FAIL fetch $RUN"; exit 1; }
+done
+# already in $TMP (cd above), so no move is needed; just decide paired vs single
+if [ -s r1.fq.gz ] && [ -s r2.fq.gz ]; then :
+elif [ -s r1.fq.gz ]; then rm -f r2.fq.gz
+else echo "FAIL no fastq $RUN"; exit 1; fi
+echo "  fetched $(du -ch "$TMP"/r*.fq.gz | tail -1 | cut -f1)"
+
+# --- align, stream to sorted BAM (never keep SAM) ---
+if [ -f "$TMP/r2.fq.gz" ]; then
+  bowtie2 -x "$IDX" -1 "$TMP/r1.fq.gz" -2 "$TMP/r2.fq.gz" -p 4 --no-unal --very-sensitive 2> "$TMP/bt.err" \
+    | samtools sort -@ 2 -m 1G -o "$TMP/a.bam" -
+else
+  bowtie2 -x "$IDX" -U "$TMP/r1.fq.gz" -p 4 --no-unal --very-sensitive 2> "$TMP/bt.err" \
+    | samtools sort -@ 2 -m 1G -o "$TMP/a.bam" -
+fi
+# exit status of bowtie2, not of samtools
+if [ "${PIPESTATUS[0]}" -ne 0 ]; then echo "FAIL bowtie2 $RUN"; cat "$TMP/bt.err"; exit 1; fi
+rm -f "$TMP/r1.fq.gz" "$TMP/r2.fq.gz"
+samtools index "$TMP/a.bam" || { echo "FAIL index $RUN"; exit 1; }
+
+# --- consensus base per position, min depth 5, majority >= 0.8 ---
+# Output is one row per (genome, position) with the called base; downstream compares
+# child and mother calls only at positions both called.
+samtools mpileup -aa -A -Q 20 -q 10 -d 500 "$TMP/a.bam" 2>/dev/null \
+  | awk -F'\t' 'BEGIN{OFS="\t"; print "genome","pos","depth","base","frac"}
+    {
+      d=$4; if (d < 5) next;
+      s=toupper($5); gsub(/\^./,"",s); gsub(/[$*#]/,"",s);
+      gsub(/[+-][0-9]+[ACGTNacgtn]*/,"",s);
+      n["A"]=0; n["C"]=0; n["G"]=0; n["T"]=0;
+      ref=toupper($3);
+      for(i=1;i<=length(s);i++){ ch=substr(s,i,1);
+        if(ch=="." || ch==",") { if(ref ~ /^[ACGT]$/) n[ref]++ }
+        else if(ch ~ /^[ACGT]$/) n[ch]++ }
+      tot=n["A"]+n["C"]+n["G"]+n["T"]; if (tot < 5) next;
+      best=""; bc=0; for(b in n){ if(n[b]>bc){bc=n[b]; best=b} }
+      f=bc/tot; if (f < 0.8) next;
+      print $1, $2, tot, best, f
+    }' | gzip -c > "$OUT/$RUN.cons.tsv.gz"
+
+if [ ! -s "$OUT/$RUN.cons.tsv.gz" ]; then echo "FAIL empty consensus $RUN"; exit 1; fi
+echo "[$(date +%H:%M:%S)] $RUN done: $(zcat "$OUT/$RUN.cons.tsv.gz" | wc -l) positions"
+rm -rf "$TMP"

@@ -1,0 +1,143 @@
+#!/bin/bash
+# Cluster paths and scheduler accounts are parameterised: set $WORK, $PROJECT and
+# $CONDA_ROOT for your site, and replace the YOUR_* scheduler fields, before running.
+# 22_profile_acvd.qsub —— Sequential mapping profiling for PRJEB21528 (ACVD)
+# Array job: one run per task
+#$ -N gv_p8prof
+#$ -cwd
+#$ -o logs/p8_prof.$JOB_ID.$TASK_ID.log
+#$ -j y
+#$ -l h_data=32G,h_rt=16:00:00
+#$ -pe shared 4
+#$ -t 1-286
+# concurrency cap 8: EBI throttles at higher parallelism; peak disk ~5 GB per task
+# NOTE: a -tc line must NOT carry a trailing comment, SGE parses it as part of the value
+#$ -tc 16
+set -uo pipefail
+CONDA=$CONDA_ROOT
+source "$CONDA/etc/profile.d/conda.sh"; conda activate gv_prof
+REF=$WORK/p3ref
+W=$WORK/work/p8
+OUT=$W/prof; mkdir -p "$OUT" "$W/tmp"
+RUN=$(awk -F'\t' -v i=$SGE_TASK_ID 'NR==i+1{print $1}' $W/runlist.tsv)
+[ -z "$RUN" ] && { echo "no run for task $SGE_TASK_ID"; exit 0; }
+[ -s "$OUT/$RUN.virus.tsv.gz" ] && [ -s "$OUT/$RUN.prok.tsv.gz" ] && { echo "SKIP $RUN done"; exit 0; }
+# SIGKILL (exit 137) cannot be trapped, so killed tasks leave their temp dir behind.
+# Sweep orphans older than 20 h at start; an active task's dir is never that stale.
+find "$W/tmp" -maxdepth 1 -mindepth 1 -type d -mmin +1200 -exec rm -rf {} + 2>/dev/null || true
+TD=$W/tmp/$RUN; rm -rf "$TD"; mkdir -p "$TD"; cd "$TD"
+# Whether it succeeds, fails, or is killed by the scheduler, delete this task's temp directory on exit (neither fastq nor BAM is retained)
+# Whether it succeeds, fails, or is killed by the scheduler, delete this task's temp directory on exit —— neither fastq nor BAM is retained
+trap 'cd /; rm -rf "$TD"' EXIT
+trap 'cd /; rm -rf "$TD"; exit 143' TERM INT   # SGE uses SIGTERM to notify of timeout/qdel
+
+echo "== $RUN: fetch (ENA fastq FTP; fasterq-dump needs glibc 2.27, host has 2.17) =="
+# runlist column 2 already carries fastq_ftp (semicolon separated), so no
+# per-task ENA API call: 386 simultaneous API queries previously returned empty
+# for most tasks. Keep the stagger so the FTP endpoint is not hit all at once.
+sleep $(( (SGE_TASK_ID % 16) * 8 + RANDOM % 15 ))
+URLS=$(awk -F'\t' -v i=$SGE_TASK_ID 'NR==i+1{print $2}' $W/runlist.tsv | tr ';' '\n' | grep -v '^$')
+[ -z "$URLS" ] && { echo "FAIL no fastq_ftp for $RUN in runlist"; exit 1; }
+case "$URLS" in */*) : ;; *) echo "FAIL malformed fastq_ftp for $RUN: $URLS"; exit 1 ;; esac
+i=0
+for u in $URLS; do
+  i=$((i+1))
+  ok=0
+  for attempt in 1 2 3 4; do
+    # EBI slows down to timeout under high concurrency; --speed-limit lets stalled connections fail fast instead of exhausting max-time
+    if curl -sL --retry 2 --retry-delay 15 --max-time 7200 \
+            --speed-limit 51200 --speed-time 120 \
+            -o "r$i.fastq.gz" "https://$u" && gzip -t "r$i.fastq.gz" 2>/dev/null; then
+      ok=1; break
+    fi
+    echo "  fetch attempt $attempt failed for $(basename $u), backing off"
+    rm -f "r$i.fastq.gz"; sleep $((attempt*60))
+  done
+  [ $ok -eq 1 ] || { echo "FAIL fetch $RUN after 4 attempts"; exit 1; }
+done
+# gzip integrity: a truncated fastq will make bowtie2 crash with SIGABRT instead of failing cleanly
+for f in r*.fastq.gz; do
+  gzip -t "$f" 2>/dev/null || { echo "FAIL truncated $f for $RUN"; exit 1; }
+  # gzip -t only checks the compression layer. Then spot-check the 4-line record structure: header starts with @,
+  # the third line starts with +, and the sequence and quality strings are equal length. ENA occasionally has such logically corrupted records,
+  # gzip -t only checks the compression layer. Then verify the 4-line record structure: header starts with @,
+  # the third line starts with +, and the sequence and quality strings are equal length. ENA occasionally has this kind of logical corruption,
+  # which makes bowtie2 SIGABRT instead of failing cleanly.
+  # Put the line limit inside awk rather than using head: the script has pipefail enabled, and head closing the pipe early
+  # would make zcat receive SIGPIPE(141), misjudging an intact file as corrupted. Only read awk's own
+  # exit code (PIPESTATUS[1]), ignoring the upstream SIGPIPE.
+  zcat "$f" 2>/dev/null | awk '
+    NR%4==1 && substr($0,1,1)!="@" { print "bad header at line " NR > "/dev/stderr"; exit 1 }
+    NR%4==2 { seqlen=length($0) }
+    NR%4==3 && substr($0,1,1)!="+" { print "bad plus at line " NR > "/dev/stderr"; exit 1 }
+    NR%4==0 && length($0)!=seqlen  { print "len mismatch at line " NR ": seq " seqlen " qual " length($0) > "/dev/stderr"; exit 1 }
+    NR>=4000000 { exit 0 }
+  ' 2>/tmp/fqerr_$$
+  FQRC=${PIPESTATUS[1]}
+  if [ "$FQRC" -ne 0 ]; then
+    echo "FAIL malformed fastq $f for $RUN (awk exit $FQRC): $(cat /tmp/fqerr_$$)"
+    rm -f /tmp/fqerr_$$; exit 1
+  fi
+  rm -f /tmp/fqerr_$$
+done
+if [ -s r1.fastq.gz ] && [ -s r2.fastq.gz ]; then R="-1 r1.fastq.gz -2 r2.fastq.gz"
+elif [ -s r1.fastq.gz ]; then R="-U r1.fastq.gz"
+else echo "FAIL no fastq $RUN"; exit 1; fi
+echo "  fetched: $(du -ch r*.fastq.gz | tail -1 | cut -f1)"
+
+echo "== $RUN: viral pass =="
+# Replicating UHGV's sequential mapping: viruses first, then unmapped reads are run against bacteria.
+# Disk discipline: SAM is not written to disk (piped directly to samtools sort), unmapped reads are written as gz,
+# Use PIPESTATUS to get bowtie2's exit code —— the pipeline's $? is samtools's.
+# samtools view -F 4 discards unmapped reads: they are already in unmapped_*.fastq.gz,
+# keeping them in the BAM would raise a single task's peak from ~2 GB to 12-13 GB.
+bowtie2 -p 4 -x "$REF/votus" $R --un-conc-gz unmapped_%.fastq.gz --un-gz unmapped_se.fastq.gz \
+  2> bt2_virus.err | samtools view -u -F 4 - | samtools sort -@ 2 -m 512M -o virus.bam -
+RC=${PIPESTATUS[0]}
+if [ $RC -ne 0 ]; then echo "FAIL bt2 virus $RUN (exit $RC)"; cat bt2_virus.err; exit 1; fi
+# The original fastq is never needed again afterward —— delete immediately to minimize the peak
+rm -f r1.fastq.gz r2.fastq.gz
+echo "  peak after viral pass: $(du -sh . | cut -f1)"
+
+echo "== $RUN: prokaryote pass on unmapped reads =="
+if [ -s unmapped_1.fastq.gz ]; then U="-1 unmapped_1.fastq.gz -2 unmapped_2.fastq.gz"
+elif [ -s unmapped_se.fastq.gz ]; then U="-U unmapped_se.fastq.gz"
+else U=""; fi
+if [ -n "$U" ]; then
+  # Index prefix prokidx —— cannot be named uhgg, since that would collide with the directory holding the 4,743 fna files, and bowtie2 would treat it as a directory
+  bowtie2 -p 4 -x "$REF/prokidx" $U 2> bt2_prok.err | samtools view -u -F 4 - | samtools sort -@ 2 -m 512M -o prok.bam -
+  RC=${PIPESTATUS[0]}
+  if [ $RC -ne 0 ]; then echo "FAIL bt2 prok $RUN (exit $RC)"; cat bt2_prok.err; exit 1; fi
+  rm -f unmapped_1.fastq.gz unmapped_2.fastq.gz unmapped_se.fastq.gz
+else
+  echo "WARN no unmapped reads for $RUN"
+fi
+echo "  peak after prokaryote pass: $(du -sh . | cut -f1)"
+
+echo "== $RUN: CoverM, retaining covered_fraction for a symmetric threshold downstream =="
+# The viral reference sequence names are UHGV-XXXXXXX, one sequence = one vOTU → contig mode
+# On the viral side, keep only rows with any coverage: of the 168,536 vOTUs, the vast majority are zero,
+# keeping them all would make the TSV for 385 samples total 5.6 GB, while downstream only uses the nonzero rows.
+coverm contig --bam-files virus.bam \
+  -m mean trimmed_mean covered_bases covered_fraction length count \
+  -t 4 2> cm_v.err | awk -F'\t' 'NR==1{print;next} $4>0 || $5>0' > "$OUT/$RUN.virus.tsv"
+RC=${PIPESTATUS[0]}
+if [ $RC -ne 0 ]; then echo "FAIL coverm virus $RUN (exit $RC)"; cat cm_v.err; exit 1; fi
+gzip -f "$OUT/$RUN.virus.tsv"
+# When building the prok_all.fna library, a "<MGYG accession>|" prefix was added to each contig, so the separator is |
+if [ -s prok.bam ]; then
+  coverm genome --bam-files prok.bam --separator '|' \
+    -m mean trimmed_mean covered_bases covered_fraction length count \
+    --min-covered-fraction 0 -t 4 > "$OUT/$RUN.prok.tsv" 2> cm_p.err \
+    || { echo "FAIL coverm prok $RUN"; cat cm_p.err; exit 1; }
+  gzip -f "$OUT/$RUN.prok.tsv"
+fi
+
+# Total reads for the depth covariate
+TR=$(grep -oE '^[0-9]+ reads' bt2_virus.err | head -1 | awk '{print $1}')
+# The BAM has already been fully read by CoverM, the TSV is the final product —— delete immediately, don't wait for the trap
+rm -f virus.bam prok.bam
+echo "  after CoverM, before exit: $(du -sh . | cut -f1)"
+
+printf "run\ttotal_reads\n%s\t%s\n" "$RUN" "${TR:-NA}" > "$OUT/$RUN.depth.tsv"
+echo "OK 22 $RUN virus_lines=$(zcat "$OUT/$RUN.virus.tsv.gz" | wc -l) prok_lines=$(zcat "$OUT/$RUN.prok.tsv.gz" 2>/dev/null | wc -l || echo 0) reads=${TR:-NA}"

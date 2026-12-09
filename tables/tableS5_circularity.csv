@@ -1,0 +1,5 @@
+Prevalence definition,Top-1 accuracy,Top-3 accuracy,Top-5 accuracy,Median rank,Permuted top-1,Empirical P,Implementation
+"Main-text primary analysis, all 32 candidate mothers",0.536,0.664,0.728,1,0.024,≤ 0.0005,primary
+All 32 candidate mothers (as published),0.584,0.68,0.72,1,0.032,≤ 0.0005,sensitivity re-implementation
+Excluding the child's own mother (leave-one-family-out),0.584,0.68,0.72,1,0.032,≤ 0.0005,sensitivity re-implementation
+Excluding both endpoints of each comparison,0.56,0.648,0.696,1,0.024,≤ 0.0005,sensitivity re-implementation

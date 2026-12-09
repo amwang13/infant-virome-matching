@@ -1,0 +1,7 @@
+host_phylum,n_families,n_informative_families,n_child_virus_observations,n_votus,own_mother_pct,unrelated_mother_pct,excess,ci_lo,ci_hi,exact_P,p_floor,test,n_sign_patterns,B,seed,ci_unit
+Bacteroidota,21,21,1843,776,47.6,2.63,0.4431,0.3404,0.544,9.54e-07,9.54e-07,exact enumeration,2097152,2000,20261208,family
+Actinobacteriota,31,27,1277,335,6.0,0.53,0.1155,0.0457,0.1985,0.00195,1.49e-08,sampled sign patterns,200000,2000,20261208,family
+Proteobacteria,31,17,1292,425,11.9,0.78,0.1057,0.0338,0.1936,0.00726,1.53e-05,exact enumeration,2147483648,2000,20261208,family
+Firmicutes_C,24,14,439,117,3.0,0.48,0.0986,0.0042,0.2209,0.125,0.000122,exact enumeration,16777216,2000,20261208,family
+Firmicutes_A,27,17,751,409,11.2,0.78,0.0869,0.0223,0.1768,0.00627,1.53e-05,exact enumeration,134217728,2000,20261208,family
+Firmicutes,32,27,662,235,4.1,1.18,0.034,-0.0026,0.0827,0.128,1.49e-08,sampled sign patterns,200000,2000,20261208,family
