@@ -57,8 +57,9 @@ mom_n = MCf.drop_duplicates("other").n_mom.values
 bins = np.logspace(0, np.log10(max(kid_n.max(), mom_n.max())*1.15), 26)
 ax.hist(mom_n, bins=bins, color=C_UNR, alpha=.7, label="mothers")
 ax.hist(kid_n, bins=bins, histtype="step", color=C_OWN, lw=1.5, label="children")
-ax.set_xscale("log"); ax.set_xlabel("Detected viruses per sample"); ax.set_ylabel("Samples")
-ax.set_title("Mothers carry more, which the\npermuted null absorbs", pad=4)
+ax.set_xscale("log"); ax.set_xlabel("Number of detected vOTUs\nper viral profile"); ax.set_ylabel("Samples")
+ax.set_title("Detected viral richness in pooled\nmaternal and individual child samples",
+             fontsize=7.4, pad=4)
 ax.legend(frameon=False, fontsize=7.0, loc="upper left", handlelength=1.0, borderpad=.1)
 ax.text(-0.30,1.14,"a",transform=ax.transAxes,fontsize=10.0,fontweight="bold")
 

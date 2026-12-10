@@ -68,7 +68,8 @@ ax.scatter(HM.best_other+eps, HM.own+eps, s=11, color=C_OWN, alpha=.7, lw=0)
 lim = [eps*0.8, max(HM.own.max(), HM.best_other.max())*1.4]
 ax.plot(lim, lim, color=C_UNR, lw=.9, ls="--")
 ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(lim); ax.set_ylim(lim)
-ax.set_xlabel("Best unrelated mother"); ax.set_ylabel("Own mother")
+ax.set_xlabel("Jaccard sharing with the best\nunrelated mother")
+ax.set_ylabel("Jaccard sharing with\nthe own mother")
 ax.set_title("Zeros plotted at 10$^{-3}$;\nline points are ties", pad=4)
 panel_letter(ax, "b")
 

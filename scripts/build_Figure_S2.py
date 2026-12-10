@@ -65,7 +65,7 @@ for k, st in enumerate(STR):
 ax.set_xticks(range(3))
 ax.set_xticklabels(LAB, fontsize=7.0)
 ax.set_ylabel("Fraction of the child's viruses\nin that stratum shared")
-ax.set_title("Excess in every stratum", pad=4)
+ax.set_title("Viral sharing with own and unrelated\nmothers by prevalence", pad=4)
 ax.set_ylim(-0.04, 1.14)
 ax.text(0.02, 0.96, "own", color=C_OWN, fontsize=7.2, transform=ax.transAxes)
 ax.text(0.02, 0.88, "unrelated", color=C_UNR, fontsize=7.2, transform=ax.transAxes)
@@ -86,9 +86,10 @@ for xi, v in zip(x, obs):
 ax.set_xticks(x)
 ax.set_xticklabels(LAB, fontsize=7.0)
 ax.set_ylabel("Own − unrelated excess")
-ax.set_ylim(-0.06, 0.90)
-ax.set_title("Largest for uncommon, not\nrare viruses", pad=4)
-ax.text(0.02, 0.93, "grey marks: permuted null", transform=ax.transAxes, fontsize=6.9, color="#4a4a4a")
+ax.set_ylim(-0.06, 1.02)
+ax.set_title("Own-mother sharing excess versus\nthe permutation null", pad=4)
+ax.text(0.02, 0.985, "Grey intervals: central 95% of\nthe permutation null",
+        transform=ax.transAxes, ha="left", va="top", fontsize=6.6, color="#4a4a4a")
 panel_letter(ax, "b")
 
 # c: zero-sharing fraction — the specificity mechanism

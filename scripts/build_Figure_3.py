@@ -62,7 +62,7 @@ for x,v in [(0-w/2,allo),(0+w/2,allu),(1-w/2,P["own_median"]),(1+w/2,P["unrelate
     ax.text(x, v+0.012, "%.2f" % v, ha="center", fontsize=7.0)
 ax.set_xticks([0,1]); ax.set_xticklabels(["all called\npositions","variable\npositions only"])
 ax.set_ylabel("Median agreement"); ax.set_ylim(0,1.16)
-ax.set_title("Invariant sites mask\nthe signal", pad=4)
+ax.set_title("Median consensus agreement at all\nand at variable positions", pad=4)
 ax.set_ylim(0, 1.30)
 ax.legend(frameon=False, fontsize=7.0, loc="upper center", handlelength=1.0,
           borderpad=.1, ncol=2, columnspacing=1.0, bbox_to_anchor=(0.5, 1.02))
@@ -76,7 +76,7 @@ ax.hist(AP[AP.rel=="own"].agreement, bins=bins, histtype="step", color=C_OWN, lw
         density=True, label="own mother")
 ax.set_xlabel("Consensus agreement at\nvariable positions")
 ax.set_ylabel("Density")
-ax.set_title("Higher agreement with\nthe own mother", pad=4)
+ax.set_title("Distribution of consensus agreement\nwith own and unrelated mothers", pad=4)
 ax.legend(frameon=False, fontsize=7.0, loc="upper left", handlelength=1.0, borderpad=.1)
 ax.text(-0.30,1.13,"b",transform=ax.transAxes,fontsize=10.0,fontweight="bold")
 
@@ -88,7 +88,7 @@ for i,v in enumerate(vals): ax.text(i, v+1.6, "%.0f%%" % v, ha="center", fontsiz
 ax.set_xticks([0,1]); ax.set_xticklabels(["own\nmother","unrelated\nmother"])
 ax.set_ylabel("Comparisons identical (%)", labelpad=2)
 ax.set_ylim(0,62)
-ax.set_title("Identical at all shared\nvariable sites", pad=4)
+ax.set_title("Comparisons identical at every\nshared variable position", pad=4)
 ax.text(-0.30,1.13,"c",transform=ax.transAxes,fontsize=10.0,fontweight="bold")
 
 # e: depth quartiles
@@ -97,7 +97,7 @@ ax.scatter(PCP.unrelated, PCP.own, s=13, color=C_OWN, alpha=.75, lw=0)
 lim=[0.35,1.03]; ax.plot(lim,lim,color="#4a4a4a",lw=.8,ls="--")
 ax.set_xlim(lim); ax.set_ylim(lim)
 ax.set_xlabel("Median vs unrelated mothers"); ax.set_ylabel("vs own mother")
-ax.set_title("%d of %d samples above\nthe diagonal" % (P["n_positive"], P["n_children_paired"]), pad=4)
+ax.set_title("Per-sample agreement with own\nversus unrelated mothers", pad=4)
 ax.text(-0.32,1.13,"d",transform=ax.transAxes,fontsize=10.0,fontweight="bold")
 
 # c: permutation null
@@ -109,8 +109,12 @@ ax.hist(null, bins=34, color=C_UNR, alpha=.8)
 ax.set_xlim(min(null.min()*1.15, -0.02), FS["contrast"]*1.18)
 ax.axvline(FS["contrast"], color=C_OWN, lw=1.8)
 ax.set_xlabel("Own − unrelated agreement"); ax.set_ylabel("Permutations")
-ax.set_title("24 families: %+.2f vs null %+.3f\n(P ≤ %.4f)"
-             % (FS["contrast"], FS["null_median"], FS["p_empirical"]), pad=4)
+# The observed value, the null median and the P are annotated inside the panel; the
+# title names the quantity.
+ax.set_title("Family-level agreement excess against\nthe family-label permutation null", pad=4)
+ax.text(0.03, 0.97, "%d families: %+.2f vs null %+.3f, P ≤ %.4f"
+        % (24, FS["contrast"], FS["null_median"], FS["p_empirical"]),
+        transform=ax.transAxes, ha="left", va="top", fontsize=6.3, color="#595959")
 ax.annotate("observed", xy=(FS["contrast"], 60), xytext=(FS["contrast"]-0.055, 60),
             fontsize=7.0, color=C_OWN, ha="right", va="center",
             arrowprops=dict(arrowstyle="-", lw=.7, color=C_OWN))
@@ -131,7 +135,7 @@ labs = ["[%.0f,%.0f)" % (_mins[k], _mins[k+1]) for k in range(3)] + ["\u2265%.0f
 ax.set_xticks(xs); ax.set_xticklabels(labs, fontsize=7.0)
 ax.set_xlabel("Joint sequencing depth (×)"); ax.set_ylabel("Median agreement")
 ax.set_ylim(0.6,1.04)
-ax.set_title("Consensus agreement with own and\nunrelated mothers, by depth bin", pad=4)
+ax.set_title("Consensus agreement with own and\nunrelated mothers by joint depth", pad=4)
 ax.legend(frameon=False, fontsize=7.0, loc="lower left", handlelength=1.1,
           borderpad=.1, bbox_to_anchor=(0.0, 0.02))
 ax.text(-0.30,1.13,"f",transform=ax.transAxes,fontsize=10.0,fontweight="bold")

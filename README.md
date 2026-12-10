@@ -42,10 +42,8 @@ The other scripts in `scripts/` reproduce the reported statistics;
 
 ## Citation
 
-    Wang A, Lai L, Johnson CP, Yi A, Bu X, Yang X, Ye C. Family-specific structure in infant gut viromes enables closed-set mother-child matching. Manuscript under review, 2026.
-
-If you use the code or the derived tables on their own, please cite this repository
-as well, naming the commit you used.
+Cite the paper. If you use the code or the derived tables on their own, please also cite
+this repository by its release tag. [Citation block to be completed on acceptance.]
 
 ## Licence
 
@@ -212,10 +210,19 @@ The headline quantities:
 Analysis and figures: Python 3.11, numpy, pandas, scipy, matplotlib. Re-quantification from
 raw reads used bowtie2 2.5.5, samtools 1.25, CoverM 0.8.0, fastp 1.4.0 and barrnap 1.10.6.
 
+## Still to be completed by the authors
+
+The manuscript's title block and Declarations are complete. Two items remain, and neither is
+inferred anywhere in this package.
+
+| Item | Where it belongs | What is required |
+|---|---|---|
+| ORCID identifiers | title block | one per author |
+| Archival DOI for the code | Code availability | only if the authors deposit a release of the repository in a citable archive; the repository URL and the commit hash matching this manuscript are already stated there |
 ## Environment and licence
 
 `environment.yml` pins the interpreter and the four libraries the reproduction entry points
-need. `LICENSE` is MIT; the copyright holder is left for the authors to name.
+need. `LICENSE` is MIT, held by the authors.
 
 Cluster paths and scheduler accounts in `scripts/` are parameterised as `$WORK`, `$PROJECT`,
 `$CONDA_ROOT` and `YOUR_*` scheduler fields; set them for your site before running those jobs.
@@ -230,6 +237,7 @@ remain in `tables/` for machine reading.
 
 Each figure is deposited twice: `figures/Figure_N.png` at 400 dpi and `figures/Figure_N.pdf`
 as an editable vector file with live text.
+
 
 ## Reproducing the rRNA exclusion test
 
